@@ -145,17 +145,33 @@ async function rota() {
   catch (err) { $('#tela').textContent = 'Não foi possível carregar os dados.'; aviso(err.message); }
 }
 
+
 (async () => {
   try {
-    const r = await fetch('/api/config'), c = await r.json();
-    if (!r.ok) throw new Error(c.erro);
-    if (!window.supabase) throw new Error('Não foi possível carregar a biblioteca do Supabase. Verifique a internet.');
-    db = window.supabase.createClient(c.url, c.key);
+    if (!window.supabase) {
+      throw new Error('Biblioteca do Supabase não carregada. Verifique sua internet.');
+    }
+
+    const SUPABASE_URL = 'https://pwlsbpvttcxrnhopjqnc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_GiwduYC41DIlTWeBAxUoZg_F6849LRY';
+
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
     addEventListener('hashchange', rota);
-    $('#sair').onclick = async () => { await db.auth.signOut(); await rota(); };
+
+    $('#sair').onclick = async () => {
+      await db.auth.signOut();
+      await rota();
+    };
+
     await rota();
+
   } catch (err) {
     $('#tela').textContent = 'Sistema não conectado ao banco de dados.';
     aviso(err.message);
   }
 })();
+
